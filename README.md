@@ -113,7 +113,7 @@ python3 tools/gen_fixtures.py   # regenerate the data and the eleven PDFs
 
 ## What this build does not do
 
-- **The ledger is a snapshot.** Approving a run does not consume the PO. Posting back to the ledger is the next step in a real deployment, and it is deliberately out of scope here so that every fixture decides the same way whether it is run first or last.
+- **The ledger is a snapshot.** Approving a run does not consume the PO, and a second run of the same PDF is not treated as a duplicate, because nothing was posted. Posting back to the ledger is the next step in a real deployment; the duplicate check already reads it, so the moment approval posts, the second submission is caught. Keeping it that way is what makes every fixture decide the same way whether it is run first or last.
 - **One currency, one tax jurisdiction.** INR with CGST/SGST at 18% for an intra-state supply. IGST and multi-rate invoices are parsed but not modelled in the fixtures.
 - **Layout patterns, not layout understanding.** The parser handles a family of invoice layouts (six in this set). A vendor with a wildly different layout would need a new pattern or the model-assisted path described above.
 - **OCR confidence is per page, not per field.** Tesseract reports both; the app uses the page figure, which is the conservative one.

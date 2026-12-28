@@ -53,7 +53,7 @@ Total 1,18,000.00`;
 
 const lines = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 
-function decideOn(text, { ocr = { used: false, confidence: 100 }, posted = [], history = [], pos = POS } = {}) {
+function decideOn(text, { ocr = { used: false, confidence: 100 }, posted = [], pos = POS } = {}) {
   const invoice = parseInvoice({ lines: lines(text), text, headline: lines(text)[0], ocr });
   const arithmetic = reconcileArithmetic(invoice, POLICY);
   const vendorMatch = matchVendor(invoice, VENDORS);
@@ -61,7 +61,7 @@ function decideOn(text, { ocr = { used: false, confidence: 100 }, posted = [], h
   const poMatch = matchPurchaseOrder(invoice, vendor, { purchaseOrders: pos, postedInvoices: posted, policy: POLICY });
   const po = poMatch.po;
   const billing = po ? billedAgainst(po.poNumber, posted) : { invoices: [], net: 0, qtyByHsn: {}, count: 0 };
-  const duplicate = findDuplicate(invoice, vendor, { postedInvoices: posted, history });
+  const duplicate = findDuplicate(invoice, vendor, { postedInvoices: posted });
   const ctx = { invoice, vendor, vendorMatch, po, poMatch, billing, duplicate, arithmetic, policy: POLICY, ocr, data: { postedInvoices: posted } };
   const rules = evaluateRules(ctx);
   return { invoice, vendor, vendorMatch, po, poMatch, billing, duplicate, arithmetic, rules, decision: decide(rules) };

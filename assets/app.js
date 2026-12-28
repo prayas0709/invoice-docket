@@ -257,7 +257,6 @@ async function execute(file, bytes, fixture) {
       file,
       bytes,
       data: state.data,
-      history: state.runs,
       fixture,
       emit: onStage,
     });
@@ -331,7 +330,6 @@ async function runAll() {
       file: { name: fixture.file, size: buffer.byteLength },
       bytes: new Uint8Array(buffer),
       data: state.data,
-      history: state.runs,
       fixture,
       emit: () => {},
     });

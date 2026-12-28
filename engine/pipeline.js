@@ -32,7 +32,7 @@ const summariseFields = (invoice) => {
   return read.length;
 };
 
-export async function runPipeline({ file, bytes, data, history = [], fixture = null, emit = () => {} }) {
+export async function runPipeline({ file, bytes, data, fixture = null, emit = () => {} }) {
   const startedAt = performance.now();
   const stages = [];
   let mark = startedAt;
@@ -131,7 +131,7 @@ export async function runPipeline({ file, bytes, data, history = [], fixture = n
   });
   const po = poMatch.po;
   const billing = po ? billedAgainst(po.poNumber, data.postedInvoices) : { invoices: [], net: 0, qtyByHsn: {}, count: 0 };
-  const duplicate = findDuplicate(invoice, vendor, { postedInvoices: data.postedInvoices, history });
+  const duplicate = findDuplicate(invoice, vendor, { postedInvoices: data.postedInvoices });
   stage(
     'match',
     `${vendor ? vendor.short || vendor.name.split(' ')[0] : 'no vendor'} · ${po ? po.poNumber : 'no PO'}`,

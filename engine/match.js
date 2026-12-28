@@ -189,25 +189,19 @@ export function fingerprint(invoice, vendor) {
  * session. A match on invoice number plus vendor is enough; the total is only
  * used to explain a difference.
  */
-export function findDuplicate(invoice, vendor, { postedInvoices, history }) {
+export function findDuplicate(invoice, vendor, { postedInvoices }) {
   if (!invoice.invoiceNumber) return { found: false, reason: 'no invoice number, so nothing to compare' };
 
   const key = invoiceKey(invoice.invoiceNumber);
   const vendorKey = vendor ? vendor.id : normaliseName(invoice.vendorName);
 
+  // The ledger is the only place an invoice can already exist: this build does
+  // not post an approval back, so running the same PDF twice is not a duplicate
+  // of anything yet. When approval posts, the same check catches the second one.
   const ledgerHit = postedInvoices.find(
     (row) => invoiceKey(row.invoiceNumber) === key && (row.vendorId === vendorKey || normaliseName(row.vendorName) === normaliseName(invoice.vendorName)),
   );
-  if (ledgerHit) {
-    return { found: true, source: 'AP ledger', record: ledgerHit };
-  }
-
-  const runHit = (history || []).find(
-    (run) => run.invoiceNumber && invoiceKey(run.invoiceNumber) === key && run.vendorName === (vendor ? vendor.name : invoice.vendorName) && run.verdict !== 'REJECT',
-  );
-  if (runHit) {
-    return { found: true, source: 'earlier run in this session', record: runHit };
-  }
+  if (ledgerHit) return { found: true, source: 'AP ledger', record: ledgerHit };
 
   return { found: false };
 }
