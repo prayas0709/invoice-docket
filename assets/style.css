@@ -264,7 +264,7 @@ main { max-width: 1280px; margin: 0 auto; padding: 24px 28px 64px; }
 /* result grid */
 
 .result-grid {
-  display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(288px, 1fr);
   gap: 18px; align-items: start;
 }
 
@@ -297,12 +297,12 @@ main { max-width: 1280px; margin: 0 auto; padding: 24px 28px 64px; }
 .stage-ms { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 
 .stage-facts {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 4px 18px; margin-top: 9px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 3px 20px; margin-top: 10px;
 }
-.fact { display: flex; gap: 8px; font-size: 12px; min-width: 0; }
+.fact { display: flex; gap: 8px; font-size: 12px; min-width: 0; align-items: baseline; }
 .fact dt { color: var(--muted); flex: none; }
-.fact dd { margin: 0; font-family: var(--mono); font-size: 11.5px; overflow-wrap: anywhere; }
+.fact dd { margin: 0; font-family: var(--mono); font-size: 11.5px; overflow-wrap: break-word; min-width: 0; }
 
 .stage-notes { margin: 9px 0 0; padding-left: 16px; }
 .stage-notes li { font-size: 11.5px; color: var(--ink-soft); line-height: 1.5; }

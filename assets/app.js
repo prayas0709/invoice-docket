@@ -37,7 +37,7 @@ async function init() {
   try {
     state.data = await loadData('.');
   } catch (error) {
-    $('#rail-foot-text').textContent = `Could not load the procurement data: ${error.message}`;
+    $('#rail-foot').innerHTML = `<span class="dot"></span><span>Could not load the procurement data: ${esc(error.message)}</span>`;
     return;
   }
   renderScenarios();
@@ -296,7 +296,7 @@ async function runFixture(fixture) {
   if (state.running) return;
   const response = await fetch(`./fixtures/${fixture.file}`);
   if (!response.ok) {
-    $('#rail-foot-text').textContent = `Could not load ${fixture.file}: HTTP ${response.status}`;
+    $('#rail-foot').innerHTML = `<span class="dot"></span><span>Could not load ${esc(fixture.file)}: HTTP ${response.status}</span>`;
     return;
   }
   const buffer = await response.arrayBuffer();
@@ -306,7 +306,7 @@ async function runFixture(fixture) {
 async function runUpload(file) {
   if (state.running) return;
   if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
-    $('#rail-foot-text').textContent = 'That is not a PDF. Docket reads PDFs, including scans.';
+    $('#rail-foot').innerHTML = '<span class="dot"></span><span>That is not a PDF. Docket reads PDFs, including scans.</span>';
     return;
   }
   const buffer = await file.arrayBuffer();
