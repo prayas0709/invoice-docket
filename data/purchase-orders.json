@@ -1,0 +1,198 @@
+{
+  "purchaseOrders": [
+    {
+      "poNumber": "PO-2026-0139",
+      "vendorId": "V-1042",
+      "issuedOn": "2026-11-14",
+      "requestedBy": "Facilities",
+      "net": 124000.0,
+      "taxRate": 0.18,
+      "lines": [
+        {
+          "description": "A4 copier paper, 75 gsm",
+          "hsn": "4802",
+          "qty": 40,
+          "uom": "reams",
+          "rate": 2400.0
+        },
+        {
+          "description": "Thermal label rolls, 100x150 mm",
+          "hsn": "4821",
+          "qty": 20,
+          "uom": "boxes",
+          "rate": 1400.0
+        }
+      ],
+      "gross": 146320.0
+    },
+    {
+      "poNumber": "PO-2026-0148",
+      "vendorId": "V-1042",
+      "issuedOn": "2026-11-18",
+      "requestedBy": "Facilities",
+      "net": 124000.0,
+      "taxRate": 0.18,
+      "lines": [
+        {
+          "description": "A4 copier paper, 75 gsm",
+          "hsn": "4802",
+          "qty": 40,
+          "uom": "reams",
+          "rate": 2400.0
+        },
+        {
+          "description": "Thermal label rolls, 100x150 mm",
+          "hsn": "4821",
+          "qty": 20,
+          "uom": "boxes",
+          "rate": 1400.0
+        }
+      ],
+      "gross": 146320.0
+    },
+    {
+      "poNumber": "PO-2026-0151",
+      "vendorId": "V-1073",
+      "issuedOn": "2026-11-24",
+      "requestedBy": "Supply chain",
+      "net": 68500.0,
+      "taxRate": 0.18,
+      "lines": [
+        {
+          "description": "Freight & handling, Q4 outbound lanes",
+          "hsn": "9965",
+          "qty": 1,
+          "uom": "lot",
+          "rate": 68500.0
+        }
+      ],
+      "gross": 80830.0
+    },
+    {
+      "poNumber": "PO-2026-0163",
+      "vendorId": "V-1108",
+      "issuedOn": "2026-12-01",
+      "requestedBy": "Engineering",
+      "net": 240000.0,
+      "taxRate": 0.18,
+      "lines": [
+        {
+          "description": "Cloud platform, Enterprise tier, annual",
+          "hsn": "9983",
+          "qty": 1,
+          "uom": "year",
+          "rate": 240000.0
+        }
+      ],
+      "gross": 283200.0
+    },
+    {
+      "poNumber": "PO-2026-0170",
+      "vendorId": "V-1129",
+      "issuedOn": "2026-11-28",
+      "requestedBy": "Warehouse",
+      "net": 42000.0,
+      "taxRate": 0.18,
+      "lines": [
+        {
+          "description": "Corrugated cartons, 5-ply, 12x12x10 in",
+          "hsn": "4819",
+          "qty": 7000,
+          "uom": "units",
+          "rate": 6.0
+        }
+      ],
+      "gross": 49560.0
+    },
+    {
+      "poNumber": "PO-2026-0177",
+      "vendorId": "V-1150",
+      "issuedOn": "2026-12-02",
+      "requestedBy": "Marketing",
+      "net": 96000.0,
+      "taxRate": 0.18,
+      "lines": [
+        {
+          "description": "Festive catalogue print run, 24 pp, 4-colour",
+          "hsn": "4911",
+          "qty": 8000,
+          "uom": "copies",
+          "rate": 12.0
+        }
+      ],
+      "gross": 113280.0
+    },
+    {
+      "poNumber": "PO-2026-0181",
+      "vendorId": "V-1042",
+      "issuedOn": "2026-12-05",
+      "requestedBy": "People ops",
+      "net": 57500.0,
+      "taxRate": 0.18,
+      "lines": [
+        {
+          "description": "Ergonomic task chair, mesh back",
+          "hsn": "9401",
+          "qty": 5,
+          "uom": "units",
+          "rate": 11500.0
+        }
+      ],
+      "gross": 67850.0
+    },
+    {
+      "poNumber": "PO-2026-0185",
+      "vendorId": "V-1073",
+      "issuedOn": "2026-12-06",
+      "requestedBy": "Supply chain",
+      "net": 31200.0,
+      "taxRate": 0.18,
+      "lines": [
+        {
+          "description": "Road freight, intra-city store replenishment",
+          "hsn": "9965",
+          "qty": 12,
+          "uom": "consignments",
+          "rate": 2600.0
+        }
+      ],
+      "gross": 36816.0
+    },
+    {
+      "poNumber": "PO-2026-0191",
+      "vendorId": "V-1042",
+      "issuedOn": "2026-12-09",
+      "requestedBy": "Facilities",
+      "net": 31000.0,
+      "taxRate": 0.18,
+      "lines": [
+        {
+          "description": "Toner cartridge, high yield",
+          "hsn": "8443",
+          "qty": 10,
+          "uom": "units",
+          "rate": 3100.0
+        }
+      ],
+      "gross": 36580.0
+    },
+    {
+      "poNumber": "PO-2026-0208",
+      "vendorId": "V-1108",
+      "issuedOn": "2026-11-20",
+      "requestedBy": "Engineering",
+      "net": 48000.0,
+      "taxRate": 0.18,
+      "lines": [
+        {
+          "description": "Observability add-on, 40 hosts",
+          "hsn": "9983",
+          "qty": 1,
+          "uom": "year",
+          "rate": 48000.0
+        }
+      ],
+      "gross": 56640.0
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "buyer": {
+    "name": "Northline Retail Pvt Ltd",
+    "address": [
+      "Unit 200, Prestige Tech Park",
+      "Kadubeesanahalli, Bengaluru 560103",
+      "Karnataka, India"
+    ],
+    "gstin": "29AABCN1234R1Z3"
+  },
+  "vendors": [
+    {
+      "id": "V-1042",
+      "name": "Brightline Office Supplies Pvt Ltd",
+      "short": "Brightline",
+      "address": [
+        "14/3 Hosur Road",
+        "Bengaluru 560068",
+        "Karnataka, India"
+      ],
+      "gstin": "29AAACB4412F1Z3",
+      "approved": true,
+      "approvedOn": "2024-08-19",
+      "category": "Office supplies",
+      "bank": "HDFC Bank, Koramangala | A/C 5010 0221 8834 | IFSC HDFC0000512",
+      "paymentTerms": "Net 30"
+    },
+    {
+      "id": "V-1073",
+      "name": "Kaveri Logistics LLP",
+      "short": "Kaveri",
+      "address": [
+        "Plot 42, Peenya Industrial Area, Phase II",
+        "Bengaluru 560058",
+        "Karnataka, India"
+      ],
+      "gstin": "29AACCK7788L1ZM",
+      "approved": true,
+      "approvedOn": "2023-11-02",
+      "category": "Freight & logistics",
+      "bank": "ICICI Bank, Peenya | A/C 0042 0117 9902 | IFSC ICIC0000042",
+      "paymentTerms": "Net 15"
+    },
+    {
+      "id": "V-1108",
+      "name": "Nimbus Cloud Services India Pvt Ltd",
+      "short": "Nimbus",
+      "address": [
+        "Level 6, Embassy Tech Village",
+        "Devarabeesanahalli, Bengaluru 560103",
+        "Karnataka, India"
+      ],
+      "gstin": "29AADCN2244M1Z7",
+      "approved": true,
+      "approvedOn": "2025-02-11",
+      "category": "Software & cloud",
+      "bank": "Axis Bank, Bellandur | A/C 9180 2044 7712 | IFSC UTIB0000918",
+      "paymentTerms": "Net 30"
+    },
+    {
+      "id": "V-1129",
+      "name": "Sundar Packaging Works",
+      "short": "Sundar",
+      "address": [
+        "8, Bommasandra Industrial Area",
+        "Bengaluru 560099",
+        "Karnataka, India"
+      ],
+      "gstin": "29AAECS9911N1ZN",
+      "approved": true,
+      "approvedOn": "2024-01-30",
+      "category": "Packaging",
+      "bank": "Canara Bank, Bommasandra | A/C 1100 4477 2210 | IFSC CNRB0001100",
+      "paymentTerms": "Net 45"
+    },
+    {
+      "id": "V-1150",
+      "name": "Vantage Print & Media",
+      "short": "Vantage",
+      "address": [
+        "31, 4th Block, Rajajinagar",
+        "Bengaluru 560010",
+        "Karnataka, India"
+      ],
+      "gstin": "29AAFVV5566P1Z9",
+      "approved": true,
+      "approvedOn": "2025-06-04",
+      "category": "Print & marketing",
+      "bank": "Kotak Mahindra Bank, Rajajinagar | A/C 7712 3300 4415 | IFSC KKBK0000771",
+      "paymentTerms": "Net 30"
+    }
+  ],
+  "unapprovedExample": {
+    "id": null,
+    "name": "Aurora Facility Services Pvt Ltd",
+    "short": "Aurora",
+    "address": [
+      "No. 9, Indiranagar 2nd Stage",
+      "Bengaluru 560038",
+      "Karnataka, India"
+    ],
+    "gstin": "29AAGCA3344Q1Z6",
+    "approved": false,
+    "bank": "Yes Bank, Indiranagar | A/C 0033 1199 8842 | IFSC YESB0000033",
+    "paymentTerms": "Net 15"
+  }
+}

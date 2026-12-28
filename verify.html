@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docket — self-check</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  body { padding: 0; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 64px; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 18px 0 22px; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--ink); transition: width 200ms ease; }
+  .check-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  .check-table th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .check-table td { font-size: 12.5px; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .check-table td.mono { font-family: var(--mono); font-size: 11.5px; }
+  .ok { color: var(--approve); font-family: var(--mono); }
+  .bad { color: var(--reject); font-family: var(--mono); }
+  .summary { display: flex; gap: 22px; align-items: baseline; margin-top: 18px; flex-wrap: wrap; }
+  .summary .big { font-family: var(--mono); font-size: 26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Docket · end-to-end self-check</p>
+  <h1>Every fixture, through the real pipeline</h1>
+  <p class="lede" style="margin-top:12px;max-width:64ch">
+    This page runs the same code the app runs, on the same files: pdf.js for the text layer, Tesseract for the
+    scanned invoice, then parse → validate → match → rules → decide. It compares each verdict and the rule that
+    decided it with what the fixture was built to produce.
+  </p>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="status" class="mono" style="font-size:12.5px;color:var(--muted)">starting…</div>
+  <div id="table"></div>
+  <div class="summary" id="summary"></div>
+</div>
+
+<script type="module">
+import { loadData } from './engine/data.js';
+import { runPipeline } from './engine/pipeline.js';
+
+const bar = document.getElementById('bar');
+const statusEl = document.getElementById('status');
+const tableEl = document.getElementById('table');
+const summaryEl = document.getElementById('summary');
+
+window.__verify = { done: false, results: [], startedAt: new Date().toISOString() };
+
+function row(fixture, run, ms, ok) {
+  return `<tr>
+    <td>${fixture.title}<br><span class="mono" style="color:var(--muted);font-size:11px">${fixture.file}</span></td>
+    <td><span class="chip chip-${fixture.expect.verdict.toLowerCase()}">${fixture.expect.verdict}</span><br><span class="mono" style="font-size:11px">${fixture.expect.rule}</span></td>
+    <td><span class="chip chip-${run.verdict.toLowerCase()}">${run.verdict}</span><br><span class="mono" style="font-size:11px">${run.primaryRule}</span></td>
+    <td class="mono">${run.ocrUsed ? `OCR ${run.ocrConfidence}%` : 'text layer'}</td>
+    <td class="mono">${ms} ms</td>
+    <td class="${ok ? 'ok' : 'bad'}">${ok ? 'ok' : 'differs'}</td>
+  </tr>`;
+}
+
+async function main() {
+  const data = await loadData('.');
+  const rows = [];
+  let passed = 0;
+  const startedAll = performance.now();
+
+  for (let index = 0; index < data.fixtures.length; index += 1) {
+    const fixture = data.fixtures[index];
+    statusEl.textContent = `${index + 1} of ${data.fixtures.length} · ${fixture.title}`;
+    bar.style.width = `${Math.round((index / data.fixtures.length) * 100)}%`;
+
+    const response = await fetch(`./fixtures/${fixture.file}`);
+    const buffer = await response.arrayBuffer();
+    const run = await runPipeline({
+      file: { name: fixture.file, size: buffer.byteLength },
+      bytes: new Uint8Array(buffer),
+      data,
+      history: [],
+      fixture,
+      emit: () => {},
+    });
+
+    const ok = run.verdict === fixture.expect.verdict && run.primaryRule === fixture.expect.rule;
+    if (ok) passed += 1;
+    rows.push(row(fixture, run, run.durationMs, ok));
+    window.__verify.results.push({
+      file: fixture.file,
+      expected: fixture.expect,
+      actual: { verdict: run.verdict, rule: run.primaryRule },
+      ocr: run.ocrUsed ? run.ocrConfidence : null,
+      ms: run.durationMs,
+      ok,
+      fields: Object.keys(run.invoice.fields).length,
+      total: run.invoice.total,
+      invoiceNumber: run.invoice.invoiceNumber,
+    });
+
+    tableEl.innerHTML = `<table class="check-table"><thead><tr><th>Fixture</th><th>Designed outcome</th><th>Decided</th><th>Read by</th><th>Time</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  }
+
+  const total = Math.round(performance.now() - startedAll);
+  bar.style.width = '100%';
+  statusEl.textContent = passed === data.fixtures.length ? 'every fixture decided as designed' : `${data.fixtures.length - passed} fixture(s) differ`;
+  summaryEl.innerHTML = `
+    <div><div class="eyebrow">Fixtures</div><div class="big ${passed === data.fixtures.length ? 'ok' : 'bad'}">${passed} / ${data.fixtures.length}</div></div>
+    <div><div class="eyebrow">Wall time</div><div class="big">${total} ms</div></div>
+    <div><div class="eyebrow">Result</div><div style="font-size:13px">${passed === data.fixtures.length ? 'All eleven invoices land on the verdict and rule they were designed for.' : 'Some fixtures did not land as designed — see the rows marked differs.'}</div></div>`;
+
+  window.__verify.done = true;
+  window.__verify.passed = passed;
+  window.__verify.total = data.fixtures.length;
+  window.__verify.wallMs = total;
+}
+
+main().catch((error) => {
+  statusEl.textContent = `failed: ${error.message}`;
+  window.__verify.error = error.message;
+  window.__verify.done = true;
+});
+</script>
+</body>
+</html>

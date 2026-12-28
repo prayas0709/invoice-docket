@@ -1,0 +1,11 @@
+{
+  "name": "invoice-docket",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Invoice in, a defensible AP decision out: a deterministic rules engine with the evidence trail behind every decision.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "fixtures": "python3 tools/gen_fixtures.py"
+  }
+}

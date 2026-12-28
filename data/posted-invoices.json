@@ -1,0 +1,80 @@
+{
+  "postedInvoices": [
+    {
+      "invoiceNumber": "BL/2026/1187",
+      "vendorId": "V-1042",
+      "vendorName": "Brightline Office Supplies Pvt Ltd",
+      "poNumber": "PO-2026-0139",
+      "invoiceDate": "2026-12-14",
+      "net": 124000.0,
+      "total": 146320.0,
+      "postedOn": "2026-12-15",
+      "journal": "AP-2026-12-0114",
+      "lines": [
+        {
+          "hsn": "4802",
+          "qty": 40
+        },
+        {
+          "hsn": "4821",
+          "qty": 20
+        }
+      ],
+      "note": "Matched exactly to PO-2026-0148 and posted."
+    },
+    {
+      "invoiceNumber": "SUNDAR/2026/0311",
+      "vendorId": "V-1129",
+      "vendorName": "Sundar Packaging Works",
+      "poNumber": "PO-2026-0170",
+      "invoiceDate": "2026-12-08",
+      "net": 18000.0,
+      "total": 21240.0,
+      "postedOn": "2026-12-08",
+      "journal": "AP-2026-12-0087",
+      "lines": [
+        {
+          "hsn": "4819",
+          "qty": 3000
+        }
+      ],
+      "note": "Part billing: 3,000 of 7,000 cartons."
+    },
+    {
+      "invoiceNumber": "KAV/2026/2190",
+      "vendorId": "V-1073",
+      "vendorName": "Kaveri Logistics LLP",
+      "poNumber": "PO-2026-0185",
+      "invoiceDate": "2026-12-11",
+      "net": 15600.0,
+      "total": 18408.0,
+      "postedOn": "2026-12-11",
+      "journal": "AP-2026-12-0096",
+      "lines": [
+        {
+          "hsn": "9965",
+          "qty": 6
+        }
+      ],
+      "note": "Part billing: 6 of 12 consignments."
+    },
+    {
+      "invoiceNumber": "NIMBUS/2026/4402",
+      "vendorId": "V-1108",
+      "vendorName": "Nimbus Cloud Services India Pvt Ltd",
+      "poNumber": "PO-2026-0208",
+      "invoiceDate": "2026-12-04",
+      "net": 48000.0,
+      "total": 56640.0,
+      "postedOn": "2026-12-05",
+      "journal": "AP-2026-12-0091",
+      "lines": [
+        {
+          "hsn": "9983",
+          "qty": 1
+        }
+      ],
+      "note": "Matched exactly to PO-2026-0208 and posted."
+    }
+  ]
+}

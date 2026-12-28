@@ -1,0 +1,17 @@
+{
+  "name": "AP invoice policy",
+  "version": "2026.12",
+  "owner": "Finance shared services",
+  "priceTolerancePct": 0.02,
+  "priceToleranceFloor": 500,
+  "arithmeticTolerance": 1.0,
+  "minOcrConfidence": 60,
+  "duplicateWindowDays": 120,
+  "taxRateStandard": 0.18,
+  "notes": [
+    "Price variance is tolerated up to the greater of 2% of the PO line value or \u20b9500.",
+    "An invoice may never bill more than the quantity or value a purchase order allows.",
+    "A tax invoice must carry an invoice number, a date, a vendor GSTIN and a payable total.",
+    "Payment is refused to vendors without an approved vendor record, whatever the paperwork says."
+  ]
+}

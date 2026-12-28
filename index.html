@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docket — invoice in, a decision you can defend</title>
+<meta name="description" content="An AP invoice process that runs: PDF in, approve / review / reject out, against an approved vendor list and purchase orders, with the evidence behind every decision. Case study for the Zamp AI Solutions Associate role.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314161a'/%3E%3Ctext x='16' y='23' font-family='Helvetica,Arial' font-size='19' font-weight='bold' fill='%23fffefb' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./">
+    <span class="brand-mark">D</span>
+    <span class="brand-text">
+      <strong>Docket</strong>
+      <em>invoice → decision</em>
+    </span>
+  </a>
+
+  <nav class="tabs" aria-label="Views">
+    <button class="tab is-active" data-view="run">Run</button>
+    <button class="tab" data-view="dashboard">Dashboard</button>
+    <button class="tab" data-view="policy">Policy &amp; data</button>
+  </nav>
+
+  <div class="topbar-meta">
+    <span class="pill" id="run-counter">no runs yet</span>
+    <a class="ghost-link" href="https://github.com/prayas0709/invoice-docket" target="_blank" rel="noopener">Source</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ---------------------------------------------------------------- run -->
+  <section class="view is-active" id="view-run">
+    <div class="run-layout">
+
+      <aside class="rail">
+        <div class="rail-head">
+          <h2>Scenario set</h2>
+          <p class="rail-sub">Eleven invoices, each one breaking something different. Every expected outcome below is checked against the run.</p>
+        </div>
+
+        <div class="rail-actions">
+          <button class="button button-primary" id="run-all">
+            <span>Run all 11 scenarios</span>
+          </button>
+          <label class="dropzone" id="dropzone">
+            <input type="file" id="file-input" accept="application/pdf,.pdf" hidden>
+            <span class="dropzone-title">Drop an invoice PDF</span>
+            <span class="dropzone-sub">or click to choose a file — it stays in your browser</span>
+          </label>
+        </div>
+
+        <div id="scenario-list" class="scenario-list" aria-live="polite"></div>
+
+        <div class="rail-foot" id="rail-foot">
+          <span class="dot dot-idle"></span>
+          <span id="rail-foot-text">Reading procurement data…</span>
+        </div>
+      </aside>
+
+      <section class="stage-area" id="stage-area">
+        <div class="empty" id="empty-state">
+          <p class="eyebrow">Accounts payable · invoice intake</p>
+          <h1>An invoice arrives as a PDF.<br>Docket decides what to do with it.</h1>
+          <p class="lede">
+            Every invoice is read, checked against the vendor master and the purchase orders, put through fourteen
+            policy rules, and closed with one decision: approve, hold for a person, or refuse. Nothing is simulated:
+            the PDF is parsed in this browser, and every number on the next screen is output from that run.
+          </p>
+          <ol class="stage-preview" id="stage-preview"></ol>
+          <div class="empty-actions">
+            <button class="button button-primary" data-scenario="01-clean-explicit-po.pdf">Run the clean invoice</button>
+            <button class="button button-quiet" data-scenario="09-price-variance.pdf">Run an edge case</button>
+          </div>
+          <p class="fineprint">All eleven invoices, the vendor master and the purchase orders are synthetic, built for this case study.</p>
+        </div>
+      </section>
+
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------- dashboard -->
+  <section class="view" id="view-dashboard">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Every run, this browser</p>
+        <h1>Dashboard</h1>
+      </div>
+      <button class="button button-quiet" id="clear-runs">Clear history</button>
+    </div>
+    <div id="dashboard-body"></div>
+  </section>
+
+  <!-- ------------------------------------------------------------- policy -->
+  <section class="view" id="view-policy">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">What the process is allowed to decide, and against what</p>
+        <h1>Policy &amp; data</h1>
+      </div>
+    </div>
+    <div id="policy-body"></div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <span>Docket · case study build for the Zamp AI Solutions Associate role</span>
+  <span class="foot-links">
+    <a href="verify.html">Self-check: all fixtures</a>
+    <a href="https://github.com/prayas0709/invoice-docket" target="_blank" rel="noopener">Source</a>
+  </span>
+</footer>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

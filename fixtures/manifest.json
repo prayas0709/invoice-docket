@@ -1,0 +1,114 @@
+{
+  "fixtures": [
+    {
+      "file": "01-clean-explicit-po.pdf",
+      "slug": "clean",
+      "title": "Clean invoice, explicit PO",
+      "tests": "The happy path: text layer, itemised lines, separated CGST/SGST, PO printed on the invoice.",
+      "expect": {
+        "verdict": "APPROVE",
+        "rule": "MATCH_EXACT"
+      }
+    },
+    {
+      "file": "02-scanned-image.pdf",
+      "slug": "scan",
+      "title": "Scanned image, no text layer",
+      "tests": "A phone scan with no embedded text: the process has to fall back to OCR and still read the totals.",
+      "expect": {
+        "verdict": "APPROVE",
+        "rule": "MATCH_EXACT"
+      }
+    },
+    {
+      "file": "03-tax-bundled.pdf",
+      "slug": "bundled",
+      "title": "Tax bundled into line prices",
+      "tests": "No CGST/SGST lines at all: the tax sits inside the line rate. The process must not read the gross as the taxable value.",
+      "expect": {
+        "verdict": "APPROVE",
+        "rule": "TAX_BUNDLED"
+      }
+    },
+    {
+      "file": "04-missing-invoice-number.pdf",
+      "slug": "no-number",
+      "title": "No invoice number",
+      "tests": "Everything else reconciles, but there is no invoice number: it cannot be posted, and it cannot be checked for duplicates.",
+      "expect": {
+        "verdict": "REVIEW",
+        "rule": "MISSING_REQUIRED_FIELD"
+      }
+    },
+    {
+      "file": "05-no-po-reference.pdf",
+      "slug": "no-po",
+      "title": "No PO on the invoice",
+      "tests": "No PO reference anywhere. Two POs are open for this vendor; only one matches on value, so the match can be inferred, not guessed.",
+      "expect": {
+        "verdict": "APPROVE",
+        "rule": "MATCH_INFERRED"
+      }
+    },
+    {
+      "file": "06-unapproved-vendor.pdf",
+      "slug": "unapproved",
+      "title": "Vendor not on the approved list",
+      "tests": "A well-formed invoice from a company that was never onboarded. Its GSTIN is valid, so only the vendor master stops it.",
+      "expect": {
+        "verdict": "REJECT",
+        "rule": "VENDOR_NOT_APPROVED"
+      }
+    },
+    {
+      "file": "07-duplicate-invoice.pdf",
+      "slug": "duplicate",
+      "title": "Duplicate under a different filename",
+      "tests": "A second copy of an invoice already posted in December, saved as scan_2026-12-14_001.pdf. Only the content fingerprint catches it.",
+      "expect": {
+        "verdict": "REJECT",
+        "rule": "DUPLICATE_INVOICE"
+      }
+    },
+    {
+      "file": "08-partial-po-billing.pdf",
+      "slug": "partial",
+      "title": "Second invoice against a part-billed PO",
+      "tests": "One PO, billed in two goes. This is the balance, so it is approvable, but only if the process tracks what was already billed.",
+      "expect": {
+        "verdict": "APPROVE",
+        "rule": "PO_PARTIALLY_BILLED"
+      }
+    },
+    {
+      "file": "09-price-variance.pdf",
+      "slug": "variance",
+      "title": "Unit price 3% above the PO",
+      "tests": "Same quantity, higher rate. 3% is past the 2% tolerance, so it needs a human, and the variance has to be named in rupees.",
+      "expect": {
+        "verdict": "REVIEW",
+        "rule": "PRICE_VARIANCE"
+      }
+    },
+    {
+      "file": "10-not-an-invoice.pdf",
+      "slug": "challan",
+      "title": "Delivery challan in the invoice queue",
+      "tests": "A document that arrives as a PDF and looks like an invoice, but is not one. Nothing should be paid on it.",
+      "expect": {
+        "verdict": "REJECT",
+        "rule": "NOT_AN_INVOICE"
+      }
+    },
+    {
+      "file": "11-po-quantity-exceeded.pdf",
+      "slug": "over-quantity",
+      "title": "More units than the PO allows",
+      "tests": "Unit price is exactly right, but this invoice plus the one already posted bills 14 consignments against a 12-consignment PO.",
+      "expect": {
+        "verdict": "REVIEW",
+        "rule": "PO_QUANTITY_EXCEEDED"
+      }
+    }
+  ]
+}
