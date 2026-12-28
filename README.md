@@ -10,6 +10,10 @@ Built as the case study for Zamp's AI Solutions Associate role (PS-1: invoice pr
 - **Self-check (runs all eleven fixtures end to end in your browser):** https://prayas0709.github.io/invoice-docket/verify.html
 - Static app. No server, no API keys, no accounts. The PDF never leaves the browser.
 
+![All eleven fixtures, decided as designed](assets/screenshots/run-all.png)
+
+![The dashboard: every run, its verdict, the rule that decided it and the time it took](assets/screenshots/dashboard.png)
+
 ---
 
 ## What it does, in one run
