@@ -134,8 +134,11 @@ export function buildCorpus(run, data) {
     evidence: evidenceLine(run, run.primaryRule, 3),
     cites: [
       cite('rule', run.primaryRule, run.primaryRule),
-      ...(run.po ? [cite('rule', 'PO_MATCH', 'PO_MATCH'), cite('rule', 'PO_BALANCE', 'PO_BALANCE')] : []),
-      ...(run.supporting || []).map((r) => cite('rule', r.id, r.id)),
+      // the PO is part of the reasoning only when it is part of the decision
+      ...(run.po && (run.verdict === 'APPROVE' || ['MATCH_EXACT', 'MATCH_INFERRED', 'PO_PARTIALLY_BILLED', 'TAX_BUNDLED', 'PRICE_VARIANCE', 'PO_QUANTITY_EXCEEDED', 'PO_OVER_BILLED'].includes(run.primaryRule))
+        ? [cite('rule', 'PO_MATCH', 'PO_MATCH'), cite('rule', 'PO_BALANCE', 'PO_BALANCE')]
+        : []),
+      ...(run.supporting || []).slice(0, 2).map((r) => cite('rule', r.id, r.id)),
     ],
     keywords: 'should i pay this do i pay can i pay pay payment settle release approve hold reject rejected refuse declined verdict decision why reason decided outcome ok okay fine valid legit problem issue wrong bad accept',
   });
