@@ -40,7 +40,7 @@ The run view carries a help desk. Ask it anything and it answers from what it ac
 It is a **retrieval layer, not a menu**. Every run builds a corpus of about fifty documents: one per field, one per rule result, one per ledger row, plus a policy document per rule, the tolerance numbers, and the product pages. A question is tokenised (light stemming, a small synonym map), scored against every document with BM25, and the best matches are composed into one reply in the shape a help desk uses:
 
 > **Pay it: ₹1,46,320.00 against PO-2026-0148.**
-> It was approved because every rule passed, and MATCH_EXACT carried the decision: PO-2026-0148 is printed on the invoice, is open, and belongs to this vendor.
+> It was approved because every rule passed, and PO_MATCH carried the decision: PO-2026-0148 is printed on the invoice, is open, and belongs to this vendor.
 > `PO_BALANCE · PO value (before tax): ₹1,24,000.00 · This invoice: ₹1,24,000.00` `PO_MATCH` `PO_BALANCE`
 
 Citations are clickable: a rule chip opens that row of the ledger, a field chip jumps to it. There is **no model in this path** - the answer can only contain numbers that exist in the corpus, which is why it cannot invent one.
@@ -82,7 +82,7 @@ Verdicts, in precedence order:
 
 - **REJECT** — a blocking rule failed: not an invoice, vendor not approved, GSTIN belongs to a different entity, duplicate, no invoice at all. Nothing posts.
 - **REVIEW** — an attention rule warned: missing field, price over tolerance, quantity over the PO, PO value exceeded, arithmetic off, OCR confidence low, no PO found. A person decides, and the card says what to check.
-- **APPROVE** — every rule passed. The card names which one carried the decision (`PO_MATCH`, `PO_MATCH`, `TAX_TREATMENT` or `PO_PARTIALLY_BILLED`).
+- **APPROVE** — every rule passed. The card names the rule that carried the decision, and its message says what it found (a PO printed on the invoice, one inferred from the value, tax read from inclusive prices, or a balance against a part-billed PO).
 
 Rules that cannot run — no vendor to compare a GSTIN against, no PO to compare quantities with — are recorded as **not applicable**, never as a pass. That distinction is most of what makes an audit trail worth having.
 
