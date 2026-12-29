@@ -433,6 +433,84 @@ main { max-width: 1280px; margin: 0 auto; padding: 24px 28px 64px; }
 .scorecard .ok { color: var(--approve); font-family: var(--mono); }
 .scorecard .bad { color: var(--reject); font-family: var(--mono); }
 
+/* ---------------------------------------------------------------- ask ---- */
+
+.ask-body { padding: 14px 16px 16px; }
+
+.ask-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.ask-chip {
+  border: 1px solid var(--line-strong); background: var(--surface-2);
+  color: var(--ink-soft); border-radius: 999px; padding: 4px 11px;
+  font-size: 12px; cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+.ask-chip:hover { border-color: var(--ink); color: var(--ink); background: var(--surface); }
+
+.ask-form { display: flex; gap: 8px; }
+.ask-input {
+  flex: 1; min-width: 0; font: inherit; font-size: 13px;
+  border: 1px solid var(--line-strong); border-radius: var(--r);
+  background: var(--surface); color: var(--ink); padding: 8px 11px;
+}
+.ask-input::placeholder { color: var(--muted); }
+.ask-input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(21, 23, 27, 0.06); }
+.ask-form .button { width: auto; flex: none; }
+
+.ask-log { display: grid; gap: 14px; margin-top: 14px; }
+.ask-log:empty { margin-top: 0; }
+
+.exchange { border-left: 2px solid var(--line-strong); padding-left: 12px; }
+.exchange.is-refused { border-left-style: dashed; }
+.exchange .q {
+  font-size: 12px; color: var(--muted); margin-bottom: 5px;
+}
+.exchange .q::before { content: "› "; color: var(--line-strong); }
+.exchange .a-action { font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.exchange.is-refused .a-action { color: var(--ink-soft); font-weight: 560; }
+.exchange .a-reason { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; margin-top: 4px; }
+.exchange .a-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.exchange .a-evidence {
+  font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 2px; padding: 2px 6px;
+}
+.cite {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.02em;
+  color: var(--ink); background: transparent; cursor: pointer;
+  border: 1px solid var(--line-strong); border-radius: 2px; padding: 1px 6px;
+}
+.cite:hover { border-color: var(--ink); background: var(--surface-2); }
+.exchange .a-model {
+  font-size: 11.5px; color: var(--muted); margin-top: 8px;
+  border-top: 1px dotted var(--line-strong); padding-top: 6px; line-height: 1.5;
+}
+.exchange .a-model span { font-family: var(--mono); font-size: 10.5px; color: var(--ink-soft); }
+.exchange .a-model.is-error { color: var(--review); }
+
+.ask-key { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.ask-key summary {
+  font-size: 11.5px; color: var(--muted); cursor: pointer; list-style: none;
+}
+.ask-key summary::-webkit-details-marker { display: none; }
+.ask-key summary::before { content: "+ "; }
+.ask-key[open] summary::before { content: "− "; }
+.ask-key summary:hover { color: var(--ink); }
+.ask-key-note { font-size: 11.5px; color: var(--muted); line-height: 1.55; margin: 8px 0; max-width: 72ch; }
+.ask-key-row { display: flex; gap: 8px; }
+.ask-key-row input {
+  font: inherit; font-size: 12px; padding: 6px 9px;
+  border: 1px solid var(--line-strong); border-radius: var(--r);
+  background: var(--surface); color: var(--ink);
+}
+.ask-key-row input:first-child { flex: 1; min-width: 0; }
+.ask-key-row input:last-child { width: 190px; font-family: var(--mono); font-size: 11px; }
+
+.is-flash { animation: flash 1.3s ease; }
+@keyframes flash {
+  0%, 40% { background: #fdf6dd; }
+  100% { background: transparent; }
+}
+
 /* ------------------------------------------------------------ dashboard -- */
 
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
@@ -523,4 +601,8 @@ main { max-width: 1280px; margin: 0 auto; padding: 24px 28px 64px; }
   .rule-body { padding-left: 26px; }
   .field-table th:nth-child(4), .field-table td:nth-child(4) { display: none; }
   .site-foot { padding: 16px 14px 24px; }
+  .ask-form { flex-wrap: wrap; }
+  .ask-form .button { width: 100%; }
+  .ask-key-row { flex-wrap: wrap; }
+  .ask-key-row input:last-child { width: 100%; }
 }

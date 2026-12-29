@@ -12,6 +12,7 @@ import { clearRuns, loadRuns, saveRun, summariseRuns } from '../engine/store.js'
 import { formatINR } from '../engine/money.js';
 import { formatDate } from '../engine/dates.js';
 import { RULES } from '../engine/rules.js';
+import { ask, factsFor, rephrase, SUGGESTIONS } from '../engine/ask.js';
 
 const state = {
   data: null,
@@ -89,6 +90,29 @@ function wireEvents() {
     if (trigger) {
       const fixture = state.data.fixtures.find((entry) => entry.file === trigger.dataset.scenario);
       if (fixture) runFixture(fixture);
+      return;
+    }
+
+    const suggestion = event.target.closest('[data-ask]');
+    if (suggestion) {
+      const input = $('#ask-input');
+      if (input) {
+        input.value = suggestion.dataset.ask;
+        const form = $('#ask-form');
+        if (form) form.requestSubmit();
+      }
+      return;
+    }
+
+    const jump = event.target.closest('[data-jump]');
+    if (jump) {
+      const target = document.getElementById(jump.dataset.jump);
+      if (target) {
+        if (target.tagName === 'DETAILS') target.open = true;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('is-flash');
+        setTimeout(() => target.classList.remove('is-flash'), 1400);
+      }
     }
   });
 }
@@ -183,7 +207,7 @@ function renderShell(file, fixture) {
         <div class="stages" id="stages">
           <div class="stages-head"><h2>The run, stage by stage</h2><span class="meta" id="stages-meta">running…</span></div>
           ${STAGES.map(
-            (stage, index) => `<div class="stage" data-stage="${stage.id}">
+            (stage, index) => `<div class="stage" data-stage="${stage.id}" id="stage-${stage.id}">
               <div class="stage-index">${index + 1}</div>
               <div>
                 <div class="stage-title">${esc(stage.title)}</div>
@@ -202,6 +226,7 @@ function renderShell(file, fixture) {
         </div>
       </aside>
     </div>
+    <div id="ask-slot"></div>
     <div id="detail-slot"></div>`;
 }
 
@@ -284,6 +309,7 @@ async function execute(file, bytes, fixture) {
 
   renderVerdict(run);
   renderDetail(run);
+  renderAsk(run);
   setBusy(false);
   state.running = false;
   renderScenarios();
@@ -384,6 +410,7 @@ function renderScorecard(results) {
   renderShellInto($('#last-run-slot'), last);
   renderVerdict(last);
   renderDetail(last);
+  renderAsk(last);
 }
 
 function renderShellInto(container, run) {
@@ -400,7 +427,7 @@ function renderShellInto(container, run) {
       <div><div class="stages"><div class="stages-head"><h2>The run, stage by stage</h2><span class="meta">${run.durationMs} ms total</span></div>
         ${run.stages
           .map(
-            (stage, index) => `<div class="stage is-done">
+            (stage, index) => `<div class="stage is-done" id="stage-${stage.id}">
               <div class="stage-index">${index + 1}</div>
               <div>
                 <div class="stage-title">${esc(stage.title)}</div>
@@ -415,6 +442,7 @@ function renderShellInto(container, run) {
       </div></div>
       <aside class="verdict" id="verdict-slot"></aside>
     </div>
+    <div id="ask-slot"></div>
     <div id="detail-slot"></div>`;
 }
 
@@ -468,7 +496,7 @@ function renderDetail(run) {
             })
             .join('')}</tbody></table>`
         : '';
-      return `<details class="rule-row">
+      return `<details class="rule-row" id="rule-${rule.id}">
         <summary>
           <span class="rule-mark ${rule.status}">${mark}</span>
           <span class="rule-id">${esc(rule.id)}</span>
@@ -496,7 +524,7 @@ function renderDetail(run) {
     .map((key) => {
       const field = run.invoice.fields[key];
       const value = ['net', 'cgst', 'sgst', 'total'].includes(key) ? formatINR(field.value) : key === 'invoiceDate' ? formatDate(field.value) : field.value;
-      return `<tr>
+      return `<tr id="field-${key}">
         <td>${esc(fieldLabels[key])}</td>
         <td class="v">${esc(value)}</td>
         <td class="conf">${Math.round(field.confidence * 100)}%</td>
@@ -538,6 +566,122 @@ function renderDetail(run) {
       </table>
     </div>
     ${lineItems}`;
+}
+
+/* --------------------------------------------------------------- ask ------ */
+
+const modelState = { key: '', model: 'claude-3-5-haiku-latest' };
+
+function renderExchange(entry) {
+  const answer = entry.answer;
+  const cites = (answer.cites || [])
+    .map((cite) => {
+      const target = cite.kind === 'rule' ? `rule-${cite.id}` : cite.kind === 'stage' ? `stage-${cite.id}` : `field-${cite.id}`;
+      return `<button class="cite" type="button" data-jump="${esc(target)}">${esc(cite.label)}</button>`;
+    })
+    .join('');
+  return `<div class="exchange${answer.refused ? ' is-refused' : ''}">
+    <p class="q">${esc(entry.question)}</p>
+    <div class="a">
+      <p class="a-action">${esc(answer.action)}</p>
+      ${answer.reason ? `<p class="a-reason">${esc(answer.reason)}</p>` : ''}
+      <p class="a-foot">${answer.evidence ? `<span class="a-evidence">${esc(answer.evidence)}</span>` : ''}${cites}</p>
+      ${entry.modelText ? `<p class="a-model"><span>${esc(entry.model || 'model')}:</span> ${esc(entry.modelText)}</p>` : ''}
+      ${entry.modelError ? `<p class="a-model is-error">model rephrasing failed: ${esc(entry.modelError)} — the answer above is the grounded one.</p>` : ''}
+    </div>
+  </div>`;
+}
+
+function paintAskLog() {
+  const log = $('#ask-log');
+  if (log) log.innerHTML = state.ask.log.map(renderExchange).join('');
+}
+
+function renderAsk(run) {
+  const slot = $('#ask-slot');
+  if (!slot) return;
+  if (!state.ask || state.ask.runId !== run.id) state.ask = { runId: run.id, log: [] };
+
+  const suggestions = SUGGESTIONS[run.verdict] || SUGGESTIONS.REVIEW;
+  slot.innerHTML = `
+    <div class="panel ask">
+      <div class="panel-head">
+        <h2>Ask Docket</h2>
+        <span class="meta">answers from this run's record · no model call</span>
+      </div>
+      <div class="ask-body">
+        <div class="ask-chips">
+          ${suggestions.map((question) => `<button class="ask-chip" type="button" data-ask="${esc(question)}">${esc(question)}</button>`).join('')}
+        </div>
+        <form class="ask-form" id="ask-form">
+          <input id="ask-input" class="ask-input" type="text" placeholder="Ask about this invoice, or what to do next…" autocomplete="off" aria-label="Ask Docket">
+          <button class="button button-primary button-small" type="submit">Ask</button>
+        </form>
+        <div class="ask-log" id="ask-log" aria-live="polite">${state.ask.log.map(renderExchange).join('')}</div>
+        <details class="ask-key">
+          <summary>Rephrase answers with your own model key (optional)</summary>
+          <p class="ask-key-note">
+            Docket answers from the run record on its own, with no model and no key. If you paste an Anthropic API key,
+            each answer is also sent to a model to be rephrased from the same facts and nothing else. The key stays in
+            this tab and is never stored or sent anywhere except that call.
+          </p>
+          <div class="ask-key-row">
+            <input id="ask-key" type="password" placeholder="sk-ant-…" autocomplete="off" aria-label="Anthropic API key">
+            <input id="ask-model" type="text" value="${esc(modelState.model)}" aria-label="Model name">
+          </div>
+        </details>
+      </div>
+    </div>`;
+
+  const form = $('#ask-form');
+  if (form) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = $('#ask-input');
+      if (!input) return;
+      const question = input.value;
+      input.value = '';
+      handleAsk(run, question);
+    });
+  }
+
+  const keyInput = $('#ask-key');
+  if (keyInput) {
+    if (modelState.key) keyInput.placeholder = 'key set for this tab';
+    keyInput.addEventListener('change', () => {
+      modelState.key = keyInput.value.trim();
+      keyInput.value = '';
+      keyInput.placeholder = modelState.key ? 'key set for this tab' : 'sk-ant-…';
+    });
+  }
+  const modelInput = $('#ask-model');
+  if (modelInput) {
+    modelInput.addEventListener('change', () => {
+      modelState.model = modelInput.value.trim() || 'claude-3-5-haiku-latest';
+    });
+  }
+}
+
+async function handleAsk(run, question) {
+  const text = String(question || '').trim();
+  if (!text) return;
+  const answer = ask(text, run);
+  const entry = { question: text, answer };
+  state.ask.log.push(entry);
+  paintAskLog();
+
+  if (modelState.key) {
+    try {
+      entry.modelText = await rephrase(text, `${answer.action} ${answer.reason}`, factsFor(run, answer), {
+        apiKey: modelState.key,
+        model: modelState.model,
+      });
+      entry.model = modelState.model;
+    } catch (error) {
+      entry.modelError = error.message;
+    }
+    paintAskLog();
+  }
 }
 
 /* ------------------------------------------------------------ dashboard --- */
@@ -643,6 +787,7 @@ function renderPolicy() {
           <li>No server and no API keys: the PDF is read in the browser with pdf.js, and the scan with Tesseract.</li>
           <li>No LLM in the decision path. Extraction is label patterns; the decision is the rules below.</li>
           <li>The ledger is a static snapshot: approving a run does not consume the PO. In production that is the post-back step.</li>
+          <li>Ask Docket answers from the run record with no model call. A model is only used to rephrase an answer if you paste your own key, and it sees the same facts and nothing else.</li>
         </ul>
       </div>
     </div>

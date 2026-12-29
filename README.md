@@ -29,6 +29,18 @@ Built as the case study for Zamp's AI Solutions Associate role (PS-1: invoice pr
 
 The run view shows each stage as it finishes, with the real millisecond count for that stage. The dashboard keeps every run in `localStorage` with its verdict, the rule that decided it, the amount and the time.
 
+## Ask Docket
+
+The run view carries a help-desk panel. An AP clerk can ask about the invoice on screen - "Should I pay this?", "Why was this rejected?", "Which PO does it draw on and what's left on it?", "What do I tell the vendor?", "Who should look at it?" - and get a short answer in the shape a help desk uses: **what to do, why, and the evidence line**.
+
+There is **no model call in the default path**. The question is matched to an intent, and the reply is composed from the run's own record: the extracted fields and the line each came from, the rule results and their evidence, the vendor and PO lookups, the ledger. Every answer carries citations - a rule id, a field, a stage - and clicking one jumps to it in the ledger below.
+
+It refuses rather than guesses. Ask for the vendor's phone number, or something outside this run, and it says the record does not hold it, names what it can answer, and stops. It never invents a number, because the app's whole claim is that a decision is defensible.
+
+**Optional, off by default:** paste your own Anthropic API key and each answer is also sent to a model to be rephrased *from the same facts and nothing else*. Without a key the panel is unchanged; if the call fails the grounded answer still stands and the error is shown. The key stays in the tab, is never stored, and the page works identically with no key at all.
+
+The suggested questions change with the verdict: an approval is asked whether to pay and what is left on the PO, a rejection is asked what to tell the vendor and whether it duplicates anything.
+
 ## The eleven fixtures
 
 Each one breaks something different. The expected verdict and the expected deciding rule are in `fixtures/manifest.json`, and both are checked on every run.
@@ -82,6 +94,7 @@ engine/money.js       Indian digit grouping, OCR digit repair
 engine/validate.js    arithmetic and tax reconciliation
 engine/match.js       vendor, PO (explicit or inferred), duplicates, PO balance
 engine/rules.js       the fourteen rules, the verdict, the next action
+engine/ask.js         Ask Docket: intents answered from the run record, and refusals
 engine/pipeline.js    the six stages, measured
 engine/store.js       run history in localStorage
 data/                 vendor master, purchase orders, posted invoices, policy
@@ -108,7 +121,7 @@ python3 -m http.server 8000     # any static server; ES modules need http, not f
 Tests and fixtures:
 
 ```bash
-npm test                  # 25 unit tests: GSTIN, amounts, dates, parsing, matching, rules
+npm test                  # 38 unit tests: GSTIN, amounts, dates, parsing, matching, rules, Ask Docket
 node tests/fixtures.mjs   # all ten text fixtures through the real engine
 python3 tools/gen_fixtures.py   # regenerate the data and the eleven PDFs
 ```
