@@ -438,7 +438,7 @@ function renderVerdict(run) {
       <div class="row"><span>Invoice number</span><span>${esc(run.invoice.invoiceNumber || 'not found')}</span></div>
       <div class="row"><span>Invoice date</span><span>${run.invoice.invoiceDate ? formatDate(run.invoice.invoiceDate) : 'not found'}</span></div>
       <div class="row"><span>Purchase order</span><span>${esc(run.po ? run.po.poNumber : 'none matched')}</span></div>
-      <div class="row"><span>Fields read</span><span>${Object.keys(run.invoice.fields).length}</span></div>
+      <div class="row"><span>Key fields read</span><span>${run.fieldCount} of ${run.keyFieldCount}</span></div>
       <div class="row"><span>Rules</span><span>${run.tally.pass} pass · ${run.tally.warn} warn · ${run.tally.fail} fail</span></div>
       <div class="row"><span>Run time</span><span>${run.durationMs} ms</span></div>
     </div>`;

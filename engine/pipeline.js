@@ -25,12 +25,10 @@ export const STAGES = [
   { id: 'decide', title: 'Decide', hint: 'one verdict, and the rule that decided it' },
 ];
 
-const summariseFields = (invoice) => {
-  const read = ['invoiceNumber', 'invoiceDate', 'total', 'vendorName', 'vendorGstin', 'poRef', 'net'].filter(
-    (key) => invoice.fields[key],
-  );
-  return read.length;
-};
+/** The fields the process cannot do without; counted the same way everywhere. */
+const KEY_FIELDS = ['vendorName', 'vendorGstin', 'invoiceNumber', 'invoiceDate', 'poRef', 'net', 'total'];
+
+const summariseFields = (invoice) => KEY_FIELDS.filter((key) => invoice.fields[key]).length;
 
 export async function runPipeline({ file, bytes, data, fixture = null, emit = () => {} }) {
   const startedAt = performance.now();
@@ -86,7 +84,7 @@ export async function runPipeline({ file, bytes, data, fixture = null, emit = ()
   const fieldCount = summariseFields(invoice);
   stage(
     'extract',
-    `${fieldCount} fields read · ${invoice.lineItems.length} line item${invoice.lineItems.length === 1 ? '' : 's'}`,
+    `${fieldCount} of ${KEY_FIELDS.length} key fields · ${invoice.lineItems.length} line item${invoice.lineItems.length === 1 ? '' : 's'}`,
     [
       { label: 'Vendor on the page', value: invoice.vendorName || 'not read' },
       { label: 'Invoice number', value: invoice.invoiceNumber || 'not found' },
@@ -185,12 +183,31 @@ export async function runPipeline({ file, bytes, data, fixture = null, emit = ()
   emit({ id: 'decide', status: 'running' });
   const decision = decide(rules);
   const action = nextAction(decision, ctx);
-  const headline =
-    decision.verdict === 'APPROVE'
-      ? `Approve ${formatINR(invoice.total)} from ${vendor ? vendor.name : invoice.vendorName}${po ? ` against ${po.poNumber}` : ''}.`
-      : decision.verdict === 'REVIEW'
-        ? `Hold ${formatINR(invoice.total)} from ${vendor ? vendor.name : invoice.vendorName} for a person to decide.`
-        : `Do not pay ${formatINR(invoice.total)} to ${vendor ? vendor.name : invoice.vendorName}.`;
+  // A document with no payable total must never produce a headline with a dash
+  // where the money should be, so those sentences drop the amount entirely and
+  // say what the document actually is.
+  const vendorLabel = vendor ? vendor.name : invoice.vendorName || 'this vendor';
+  const hasTotal = typeof invoice.total === 'number' && Number.isFinite(invoice.total);
+  const amount = hasTotal ? ` ${formatINR(invoice.total)}` : '';
+  const noAmountReason = {
+    NOT_AN_INVOICE: 'this is a delivery challan, not an invoice',
+    VENDOR_NOT_APPROVED: 'the vendor is not on the approved list',
+    DUPLICATE_INVOICE: 'this invoice has already been paid',
+    GSTIN_MISMATCH: 'the invoice is from a different tax entity than the approved vendor',
+    MISSING_REQUIRED_FIELD: 'it is missing a field AP needs to post it',
+  };
+  let headline;
+  if (decision.verdict === 'APPROVE') {
+    headline = `Approve${amount} from ${vendorLabel}${po ? ` against ${po.poNumber}` : ''}.`;
+  } else if (decision.verdict === 'REVIEW') {
+    headline = hasTotal
+      ? `Hold${amount} from ${vendorLabel} for a person to decide.`
+      : `Hold this document from ${vendorLabel} for a person to decide.`;
+  } else {
+    headline = hasTotal
+      ? `Do not pay${amount} to ${vendorLabel}.`
+      : `Do not pay: ${noAmountReason[decision.primary.finding] || 'this document cannot be paid'}.`;
+  }
   stage('decide', `${decision.verdict} · ${decision.primary.finding || decision.primary.id}`, [
     { label: 'Verdict', value: decision.verdict },
     { label: 'Decided by', value: `${decision.primary.finding || decision.primary.id} — ${decision.primary.title}` },
@@ -219,6 +236,8 @@ export async function runPipeline({ file, bytes, data, fixture = null, emit = ()
     arithmetic,
     rules,
     tally,
+    fieldCount,
+    keyFieldCount: KEY_FIELDS.length,
     verdict: decision.verdict,
     primaryRule: decision.primary.finding || decision.primary.id,
     primaryRuleTitle: decision.primary.title,
