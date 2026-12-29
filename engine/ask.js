@@ -37,8 +37,14 @@ function show(item) {
   return String(item.value);
 }
 
+/** A rule can be referred to by its id (PO_MATCH) or by the finding that fired
+ *  on it (MATCH_EXACT), so both resolve to the same rule. */
+function ruleFor(run, key) {
+  return run.rules.find((rule) => rule.id === key || (rule.flags || []).includes(key));
+}
+
 function evidenceLine(run, ruleId, limit = 2) {
-  const rule = ruleOf(run, ruleId);
+  const rule = ruleFor(run, ruleId);
   if (!rule) return '';
   const items = rule.evidence.slice(0, limit).map((item) => `${item.label}: ${show(item)}`);
   return `${ruleId}${items.length ? ` · ${items.join(' · ')}` : ''}`;
