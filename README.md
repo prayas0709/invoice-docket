@@ -31,15 +31,23 @@ The run view shows each stage as it finishes, with the real millisecond count fo
 
 ## Ask Docket
 
-The run view carries a help-desk panel. An AP clerk can ask about the invoice on screen - "Should I pay this?", "Why was this rejected?", "Which PO does it draw on and what's left on it?", "What do I tell the vendor?", "Who should look at it?" - and get a short answer in the shape a help desk uses: **what to do, why, and the evidence line**.
+The run view carries a help desk. Ask it anything and it answers from what it actually holds:
 
-There is **no model call in the default path**. The question is matched to an intent, and the reply is composed from the run's own record: the extracted fields and the line each came from, the rule results and their evidence, the vendor and PO lookups, the ledger. Every answer carries citations - a rule id, a field, a stage - and clicking one jumps to it in the ledger below.
+- **the invoice in front of you** - the verdict and the rule behind it, any field and the line it was read from, the PO and what is left on it, the ledger history behind it, whether it is a duplicate;
+- **the policy** - what any rule means, why the tolerances are set where they are, what approve / review / reject each imply for payment;
+- **the product** - how to run an invoice, what the six stages do, what the dashboard shows, what happens to a rejected document, how duplicates are found, where the document goes.
 
-It refuses rather than guesses. Ask for the vendor's phone number, or something outside this run, and it says the record does not hold it, names what it can answer, and stops. It never invents a number, because the app's whole claim is that a decision is defensible.
+It is a **retrieval layer, not a menu**. Every run builds a corpus of about fifty documents: one per field, one per rule result, one per ledger row, plus a policy document per rule, the tolerance numbers, and the product pages. A question is tokenised (light stemming, a small synonym map), scored against every document with BM25, and the best matches are composed into one reply in the shape a help desk uses:
 
-**Optional, off by default:** paste your own Anthropic API key and each answer is also sent to a model to be rephrased *from the same facts and nothing else*. Without a key the panel is unchanged; if the call fails the grounded answer still stands and the error is shown. The key stays in the tab, is never stored, and the page works identically with no key at all.
+> **Pay it: ₹1,46,320.00 against PO-2026-0148.**
+> It was approved because every rule passed, and MATCH_EXACT carried the decision: PO-2026-0148 is printed on the invoice, is open, and belongs to this vendor.
+> `PO_BALANCE · PO value (before tax): ₹1,24,000.00 · This invoice: ₹1,24,000.00` `PO_MATCH` `PO_BALANCE`
 
-The suggested questions change with the verdict: an approval is asked whether to pay and what is left on the PO, a rejection is asked what to tell the vendor and whether it duplicates anything.
+Citations are clickable: a rule chip opens that row of the ledger, a field chip jumps to it. There is **no model in this path** - the answer can only contain numbers that exist in the corpus, which is why it cannot invent one.
+
+When a question falls outside all three sources it says so and names what it can answer. Ask for the vendor's phone number and it tells you the record holds no contact details rather than producing a plausible one.
+
+**Optional, off by default:** paste your own Anthropic API key and the retrieved documents for each answer are also sent to a model to phrase the reply, which is what makes an unusually phrased question read better. The grounded answer is always composed first and stays on screen; the model's version appears under it, labelled, and if the call fails the grounded answer stands. The key stays in this tab, is never stored, and every answer is tagged `from the record` or `rephrased by your model` so it is always clear which mode replied.
 
 ## The eleven fixtures
 
@@ -94,7 +102,7 @@ engine/money.js       Indian digit grouping, OCR digit repair
 engine/validate.js    arithmetic and tax reconciliation
 engine/match.js       vendor, PO (explicit or inferred), duplicates, PO balance
 engine/rules.js       the fourteen rules, the verdict, the next action
-engine/ask.js         Ask Docket: intents answered from the run record, and refusals
+engine/ask.js         Ask Docket: corpus, BM25 retrieval, composition, refusals, optional rephrasing
 engine/pipeline.js    the six stages, measured
 engine/store.js       run history in localStorage
 data/                 vendor master, purchase orders, posted invoices, policy

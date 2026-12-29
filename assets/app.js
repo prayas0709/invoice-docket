@@ -585,7 +585,7 @@ function renderExchange(entry) {
     <div class="a">
       <p class="a-action">${esc(answer.action)}</p>
       ${answer.reason ? `<p class="a-reason">${esc(answer.reason)}</p>` : ''}
-      <p class="a-foot">${answer.evidence ? `<span class="a-evidence">${esc(answer.evidence)}</span>` : ''}${cites}</p>
+      <p class="a-foot">${answer.evidence ? `<span class="a-evidence">${esc(answer.evidence)}</span>` : ''}${cites}<span class="mode ${entry.modelText ? 'mode-model' : ''}">${entry.modelText ? 'rephrased by your model' : 'from the record'}</span></p>
       ${entry.modelText ? `<p class="a-model"><span>${esc(entry.model || 'model')}:</span> ${esc(entry.modelText)}</p>` : ''}
       ${entry.modelError ? `<p class="a-model is-error">model rephrasing failed: ${esc(entry.modelError)} — the answer above is the grounded one.</p>` : ''}
     </div>
@@ -607,14 +607,14 @@ function renderAsk(run) {
     <div class="panel ask">
       <div class="panel-head">
         <h2>Ask Docket</h2>
-        <span class="meta">answers from this run's record · no model call</span>
+        <span class="meta" id="ask-mode">${modelState.key ? 'answers from the record, rephrased by your model' : 'answers from the record · no model call'}</span>
       </div>
       <div class="ask-body">
         <div class="ask-chips">
           ${suggestions.map((question) => `<button class="ask-chip" type="button" data-ask="${esc(question)}">${esc(question)}</button>`).join('')}
         </div>
         <form class="ask-form" id="ask-form">
-          <input id="ask-input" class="ask-input" type="text" placeholder="Ask about this invoice, or what to do next…" autocomplete="off" aria-label="Ask Docket">
+          <input id="ask-input" class="ask-input" type="text" placeholder="Ask anything: this invoice, the policy, or how Docket works…" autocomplete="off" aria-label="Ask Docket">
           <button class="button button-primary button-small" type="submit">Ask</button>
         </form>
         <div class="ask-log" id="ask-log" aria-live="polite">${state.ask.log.map(renderExchange).join('')}</div>
@@ -665,14 +665,14 @@ function renderAsk(run) {
 async function handleAsk(run, question) {
   const text = String(question || '').trim();
   if (!text) return;
-  const answer = ask(text, run);
+  const answer = ask(text, run, state.data);
   const entry = { question: text, answer };
   state.ask.log.push(entry);
   paintAskLog();
 
   if (modelState.key) {
     try {
-      entry.modelText = await rephrase(text, `${answer.action} ${answer.reason}`, factsFor(run, answer), {
+      entry.modelText = await rephrase(text, `${answer.action} ${answer.reason}`, factsFor(run, answer, text, state.data), {
         apiKey: modelState.key,
         model: modelState.model,
       });
