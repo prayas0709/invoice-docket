@@ -55,17 +55,17 @@ Each one breaks something different. The expected verdict and the expected decid
 
 | # | Fixture | What it breaks | Designed outcome |
 | --- | --- | --- | --- |
-| 1 | Clean invoice, explicit PO | nothing: the happy path | APPROVE · `MATCH_EXACT` |
-| 2 | Scanned image | no text layer at all, so the page has to be read by OCR | APPROVE · `MATCH_EXACT` |
-| 3 | Tax bundled into prices | no CGST/SGST lines; the total includes GST, so the taxable value has to be derived rather than read | APPROVE · `TAX_BUNDLED` |
-| 4 | Missing invoice number | everything reconciles, but the invoice cannot be posted or deduplicated | REVIEW · `MISSING_REQUIRED_FIELD` |
-| 5 | No PO reference | the match has to be inferred from vendor and amount | APPROVE · `MATCH_INFERRED` |
-| 6 | Vendor not on the approved list | a well-formed invoice from a company nobody onboarded | REJECT · `VENDOR_NOT_APPROVED` |
+| 1 | Clean invoice, explicit PO | nothing: the happy path | APPROVE · `PO_MATCH` |
+| 2 | Scanned image | no text layer at all, so the page has to be read by OCR | APPROVE · `PO_MATCH` |
+| 3 | Tax bundled into prices | no CGST/SGST lines; the total includes GST, so the taxable value has to be derived rather than read | APPROVE · `TAX_TREATMENT` |
+| 4 | Missing invoice number | everything reconciles, but the invoice cannot be posted or deduplicated | REVIEW · `REQUIRED_FIELDS` |
+| 5 | No PO reference | the match has to be inferred from vendor and amount | APPROVE · `PO_MATCH` |
+| 6 | Vendor not on the approved list | a well-formed invoice from a company nobody onboarded | REJECT · `VENDOR_APPROVED` |
 | 7 | Duplicate under a different filename | the same invoice number already posted in December, saved as `scan_2026-12-14_001.pdf` | REJECT · `DUPLICATE_INVOICE` |
 | 8 | Second invoice against a part-billed PO | one PO billed in two goes; only the balance is payable | APPROVE · `PO_PARTIALLY_BILLED` |
-| 9 | Unit price 3% above the PO | price creep past a 2% tolerance | REVIEW · `PRICE_VARIANCE` |
-| 10 | Delivery challan | a document that looks like an invoice and is not one | REJECT · `NOT_AN_INVOICE` |
-| 11 | More units than the PO allows | the rate is right, the quantity is not: 14 consignments against a 12-consignment PO | REVIEW · `PO_QUANTITY_EXCEEDED` |
+| 9 | Unit price 3% above the PO | price creep past a 2% tolerance | REVIEW · `PRICE_TOLERANCE` |
+| 10 | Delivery challan | a document that looks like an invoice and is not one | REJECT · `DOCUMENT_TYPE` |
+| 11 | More units than the PO allows | the rate is right, the quantity is not: 14 consignments against a 12-consignment PO | REVIEW · `PO_QUANTITY` |
 
 ### Why these edge cases
 
@@ -82,7 +82,7 @@ Verdicts, in precedence order:
 
 - **REJECT** — a blocking rule failed: not an invoice, vendor not approved, GSTIN belongs to a different entity, duplicate, no invoice at all. Nothing posts.
 - **REVIEW** — an attention rule warned: missing field, price over tolerance, quantity over the PO, PO value exceeded, arithmetic off, OCR confidence low, no PO found. A person decides, and the card says what to check.
-- **APPROVE** — every rule passed. The card names which one carried the decision (`MATCH_EXACT`, `MATCH_INFERRED`, `TAX_BUNDLED` or `PO_PARTIALLY_BILLED`).
+- **APPROVE** — every rule passed. The card names which one carried the decision (`PO_MATCH`, `PO_MATCH`, `TAX_TREATMENT` or `PO_PARTIALLY_BILLED`).
 
 Rules that cannot run — no vendor to compare a GSTIN against, no PO to compare quantities with — are recorded as **not applicable**, never as a pass. That distinction is most of what makes an audit trail worth having.
 

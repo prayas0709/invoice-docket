@@ -31,7 +31,7 @@ const na = (message, evidence = []) => ({ status: 'na', message, evidence });
 export const RULES = [
   {
     id: 'DOCUMENT_TYPE',
-    title: 'The document is a tax invoice',
+    title: 'Document type',
     severity: 'blocking',
     asks: 'Is this actually a tax invoice, and not a challan, a statement or a receipt?',
     run(ctx) {
@@ -54,7 +54,7 @@ export const RULES = [
   },
   {
     id: 'REQUIRED_FIELDS',
-    title: 'The invoice carries the fields AP needs to post it',
+    title: 'Required fields',
     severity: 'attention',
     asks: 'Are the invoice number, the invoice date and a payable total all present?',
     run(ctx) {
@@ -83,7 +83,7 @@ export const RULES = [
   },
   {
     id: 'VENDOR_APPROVED',
-    title: 'The vendor is on the approved list',
+    title: 'Vendor approval',
     severity: 'blocking',
     asks: 'Does this vendor have an approved record, with bank and GST details already verified?',
     run(ctx) {
@@ -111,7 +111,7 @@ export const RULES = [
   },
   {
     id: 'GSTIN_VALID',
-    title: 'The vendor GSTIN is a real GSTIN',
+    title: 'GSTIN validity',
     severity: 'attention',
     asks: 'Does the tax registration number pass its own check character?',
     run(ctx) {
@@ -147,7 +147,7 @@ export const RULES = [
   },
   {
     id: 'GSTIN_MATCH',
-    title: 'The GSTIN belongs to the approved vendor',
+    title: 'GSTIN matches the vendor master',
     severity: 'blocking',
     asks: 'Is the entity being paid the same legal entity that was onboarded?',
     run(ctx) {
@@ -180,7 +180,7 @@ export const RULES = [
   },
   {
     id: 'ARITHMETIC',
-    title: 'The numbers on the invoice add up',
+    title: 'Arithmetic',
     severity: 'attention',
     asks: 'Do the line items sum to the taxable value, and does tax take it to the printed total?',
     run(ctx) {
@@ -208,7 +208,7 @@ export const RULES = [
   },
   {
     id: 'DUPLICATE_INVOICE',
-    title: 'This invoice has not already been paid',
+    title: 'Duplicate check',
     severity: 'blocking',
     asks: 'Is the same vendor invoice number already in the AP ledger or in this session?',
     run(ctx) {
@@ -236,7 +236,7 @@ export const RULES = [
   },
   {
     id: 'PO_MATCH',
-    title: 'The invoice matches a purchase order',
+    title: 'Purchase order match',
     severity: 'attention',
     asks: 'Which open purchase order authorises this spend, and how was it found?',
     run(ctx) {
@@ -284,7 +284,7 @@ export const RULES = [
   },
   {
     id: 'PRICE_TOLERANCE',
-    title: 'Prices are within tolerance of the PO',
+    title: 'Price tolerance',
     severity: 'attention',
     asks: 'Is any line billed above the agreed rate by more than 2% or ₹500?',
     run(ctx) {
@@ -345,7 +345,7 @@ export const RULES = [
   },
   {
     id: 'PO_QUANTITY',
-    title: 'Quantities are within what the PO allows',
+    title: 'PO quantity',
     severity: 'attention',
     asks: 'Has this vendor already billed some of these units, and does this invoice exceed the balance?',
     run(ctx) {
@@ -383,7 +383,7 @@ export const RULES = [
   },
   {
     id: 'PO_BALANCE',
-    title: 'The PO still has money left on it',
+    title: 'PO balance',
     severity: 'attention',
     asks: 'After this invoice, does the PO stay within the value that was approved?',
     run(ctx) {
@@ -414,7 +414,7 @@ export const RULES = [
   },
   {
     id: 'TAX_TREATMENT',
-    title: 'The tax on the invoice is read the right way round',
+    title: 'Tax treatment',
     severity: 'note',
     asks: 'Is GST charged separately, or built into the prices, and was the taxable value taken the right way?',
     run(ctx) {
@@ -450,7 +450,7 @@ export const RULES = [
   },
   {
     id: 'PO_PARTIALLY_BILLED',
-    title: 'What has already been billed against this PO',
+    title: 'Part billing against the PO',
     severity: 'note',
     asks: 'Is this the first invoice against the PO, a part-billing, or the balance?',
     run(ctx) {
@@ -477,7 +477,7 @@ export const RULES = [
   },
   {
     id: 'EXTRACTION_CONFIDENCE',
-    title: 'The page was read well enough to trust',
+    title: 'Extraction confidence',
     severity: 'attention',
     asks: 'If the page was read by OCR, was the confidence high enough to act on?',
     run(ctx) {
@@ -530,19 +530,21 @@ export function decide(results) {
   const fails = results.filter((rule) => rule.status === 'fail');
   const warns = results.filter((rule) => rule.status === 'warn');
 
-  const withFinding = (rule) => ({ ...rule, finding: (rule.flags && rule.flags[0]) || rule.id });
+  // A rule has one name: its id. What it found is in its message, and the
+  // narrative tag is only used to pick the sentence on an approval.
+  const asPrimary = (rule) => ({ ...rule, narrative: (rule.flags && rule.flags[0]) || rule.id });
 
   if (fails.length) {
-    return { verdict: 'REJECT', primary: withFinding(fails[0]), supporting: [...fails.slice(1), ...warns] };
+    return { verdict: 'REJECT', primary: asPrimary(fails[0]), supporting: [...fails.slice(1), ...warns] };
   }
   if (warns.length) {
-    return { verdict: 'REVIEW', primary: withFinding(warns[0]), supporting: [...warns.slice(1)] };
+    return { verdict: 'REVIEW', primary: asPrimary(warns[0]), supporting: [...warns.slice(1)] };
   }
   const narrative =
     results.find((rule) => rule.flags.some((flag) => flag === NARRATIVE_PRIORITY[0])) ||
     NARRATIVE_PRIORITY.map((flag) => results.find((rule) => rule.flags.includes(flag))).find(Boolean) ||
     results.find((rule) => rule.id === 'PO_MATCH');
-  return { verdict: 'APPROVE', primary: withFinding(narrative), supporting: [] };
+  return { verdict: 'APPROVE', primary: asPrimary(narrative), supporting: [] };
 }
 
 /** The one line a person needs after the decision. */

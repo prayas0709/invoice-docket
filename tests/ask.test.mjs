@@ -92,7 +92,7 @@ test('"who should look at it" routes by the rule that fired', () => {
 
 test('"what would make this approvable" lists what has to change', () => {
   const a = answer('What would make this approvable?', review());
-  assert.match(a.reason, /PRICE_VARIANCE/);
+  assert.match(a.reason, /PRICE_TOLERANCE/);
   assert.match(answer('What would make this approvable?', approve()).action, /Nothing/i);
 });
 

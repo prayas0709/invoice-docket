@@ -65,7 +65,7 @@ export function asRun(result, overrides = {}) {
     ...result,
     tally,
     verdict: result.decision.verdict,
-    primaryRule: result.decision.primary.finding || result.decision.primary.id,
+    primaryRule: result.decision.primary.id,
     primaryRuleTitle: result.decision.primary.title,
     primaryMessage: result.decision.primary.message,
     supporting: result.decision.supporting,

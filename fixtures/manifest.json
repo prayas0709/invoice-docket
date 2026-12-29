@@ -7,7 +7,7 @@
       "tests": "The happy path: text layer, itemised lines, separated CGST/SGST, PO printed on the invoice.",
       "expect": {
         "verdict": "APPROVE",
-        "rule": "MATCH_EXACT"
+        "rule": "PO_MATCH"
       }
     },
     {
@@ -17,7 +17,7 @@
       "tests": "A phone scan with no embedded text: the process has to fall back to OCR and still read the totals.",
       "expect": {
         "verdict": "APPROVE",
-        "rule": "MATCH_EXACT"
+        "rule": "PO_MATCH"
       }
     },
     {
@@ -27,7 +27,7 @@
       "tests": "No CGST/SGST lines at all: the tax sits inside the line rate. The process must not read the gross as the taxable value.",
       "expect": {
         "verdict": "APPROVE",
-        "rule": "TAX_BUNDLED"
+        "rule": "TAX_TREATMENT"
       }
     },
     {
@@ -37,7 +37,7 @@
       "tests": "Everything else reconciles, but there is no invoice number: it cannot be posted, and it cannot be checked for duplicates.",
       "expect": {
         "verdict": "REVIEW",
-        "rule": "MISSING_REQUIRED_FIELD"
+        "rule": "REQUIRED_FIELDS"
       }
     },
     {
@@ -47,7 +47,7 @@
       "tests": "No PO reference anywhere. Two POs are open for this vendor; only one matches on value, so the match can be inferred, not guessed.",
       "expect": {
         "verdict": "APPROVE",
-        "rule": "MATCH_INFERRED"
+        "rule": "PO_MATCH"
       }
     },
     {
@@ -57,7 +57,7 @@
       "tests": "A well-formed invoice from a company that was never onboarded. Its GSTIN is valid, so only the vendor master stops it.",
       "expect": {
         "verdict": "REJECT",
-        "rule": "VENDOR_NOT_APPROVED"
+        "rule": "VENDOR_APPROVED"
       }
     },
     {
@@ -87,7 +87,7 @@
       "tests": "Same quantity, higher rate. 3% is past the 2% tolerance, so it needs a human, and the variance has to be named in rupees.",
       "expect": {
         "verdict": "REVIEW",
-        "rule": "PRICE_VARIANCE"
+        "rule": "PRICE_TOLERANCE"
       }
     },
     {
@@ -97,7 +97,7 @@
       "tests": "A document that arrives as a PDF and looks like an invoice, but is not one. Nothing should be paid on it.",
       "expect": {
         "verdict": "REJECT",
-        "rule": "NOT_AN_INVOICE"
+        "rule": "DOCUMENT_TYPE"
       }
     },
     {
@@ -107,7 +107,7 @@
       "tests": "Unit price is exactly right, but this invoice plus the one already posted bills 14 consignments against a 12-consignment PO.",
       "expect": {
         "verdict": "REVIEW",
-        "rule": "PO_QUANTITY_EXCEEDED"
+        "rule": "PO_QUANTITY"
       }
     }
   ]

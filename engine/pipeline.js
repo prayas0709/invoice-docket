@@ -190,11 +190,11 @@ export async function runPipeline({ file, bytes, data, fixture = null, emit = ()
   const hasTotal = typeof invoice.total === 'number' && Number.isFinite(invoice.total);
   const amount = hasTotal ? ` ${formatINR(invoice.total)}` : '';
   const noAmountReason = {
-    NOT_AN_INVOICE: 'this is a delivery challan, not an invoice',
-    VENDOR_NOT_APPROVED: 'the vendor is not on the approved list',
+    DOCUMENT_TYPE: 'this is a delivery challan, not an invoice',
+    VENDOR_APPROVED: 'the vendor is not on the approved list',
     DUPLICATE_INVOICE: 'this invoice has already been paid',
-    GSTIN_MISMATCH: 'the invoice is from a different tax entity than the approved vendor',
-    MISSING_REQUIRED_FIELD: 'it is missing a field AP needs to post it',
+    GSTIN_MATCH: 'the invoice is from a different tax entity than the approved vendor',
+    REQUIRED_FIELDS: 'it is missing a field AP needs to post it',
   };
   let headline;
   if (decision.verdict === 'APPROVE') {
@@ -206,11 +206,11 @@ export async function runPipeline({ file, bytes, data, fixture = null, emit = ()
   } else {
     headline = hasTotal
       ? `Do not pay${amount} to ${vendorLabel}.`
-      : `Do not pay: ${noAmountReason[decision.primary.finding] || 'this document cannot be paid'}.`;
+      : `Do not pay: ${noAmountReason[decision.primary.id] || 'this document cannot be paid'}.`;
   }
-  stage('decide', `${decision.verdict} · ${decision.primary.finding || decision.primary.id}`, [
+  stage('decide', `${decision.verdict} · ${decision.primary.id}`, [
     { label: 'Verdict', value: decision.verdict },
-    { label: 'Decided by', value: `${decision.primary.finding || decision.primary.id} — ${decision.primary.title}` },
+    { label: 'Decided by', value: `${decision.primary.id} — ${decision.primary.title}` },
     { label: 'Amount', value: invoice.total === null ? '-' : formatINR(invoice.total) },
   ]);
 
@@ -239,7 +239,7 @@ export async function runPipeline({ file, bytes, data, fixture = null, emit = ()
     fieldCount,
     keyFieldCount: KEY_FIELDS.length,
     verdict: decision.verdict,
-    primaryRule: decision.primary.finding || decision.primary.id,
+    primaryRule: decision.primary.id,
     primaryRuleTitle: decision.primary.title,
     primaryMessage: decision.primary.message,
     supporting: decision.supporting,
@@ -259,7 +259,7 @@ export async function runPipeline({ file, bytes, data, fixture = null, emit = ()
       net: round2(invoice.net || 0),
       poNumber: po ? po.poNumber : null,
       verdict: decision.verdict,
-      primaryRule: decision.primary.finding || decision.primary.id,
+      primaryRule: decision.primary.id,
       durationMs,
       ocrUsed: extracted.ocr.used,
     },

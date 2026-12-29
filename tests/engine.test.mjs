@@ -213,7 +213,7 @@ Total 1,18,000.00`;
   assert.equal(result.po, null);
   assert.equal(result.poMatch.matchType, 'ambiguous');
   assert.equal(result.decision.verdict, 'REVIEW');
-  assert.equal(result.decision.primary.finding, 'NO_PO_FOUND');
+  assert.equal(result.decision.primary.id, 'PO_MATCH');
 });
 
 test('an invoice with no PO reference and no fitting PO is not forced onto one', () => {
@@ -234,7 +234,7 @@ test('a duplicate is found by invoice number, whatever the filename', () => {
   const result = decideOn(INVOICE_TEXT, { posted });
   assert.equal(result.duplicate.found, true);
   assert.equal(result.decision.verdict, 'REJECT');
-  assert.equal(result.decision.primary.finding, 'DUPLICATE_INVOICE');
+  assert.equal(result.decision.primary.id, 'DUPLICATE_INVOICE');
 });
 
 /* ------------------------------------------------------------------ rules -- */
@@ -242,7 +242,7 @@ test('a duplicate is found by invoice number, whatever the filename', () => {
 test('a clean invoice is approved and the PO match carries the decision', () => {
   const result = decideOn(INVOICE_TEXT);
   assert.equal(result.decision.verdict, 'APPROVE');
-  assert.equal(result.decision.primary.finding, 'MATCH_EXACT');
+  assert.equal(result.decision.primary.id, 'PO_MATCH');
   assert.equal(result.rules.filter((rule) => rule.status === 'fail').length, 0);
 });
 
@@ -252,7 +252,7 @@ test('a vendor off the master is rejected even when everything else is right', (
     .replace('GSTIN: 29AAACB4412F1Z3', 'GSTIN: 29AAGCA3344Q1Z6');
   const result = decideOn(text);
   assert.equal(result.decision.verdict, 'REJECT');
-  assert.equal(result.decision.primary.finding, 'VENDOR_NOT_APPROVED');
+  assert.equal(result.decision.primary.id, 'VENDOR_APPROVED');
 });
 
 test('a rate exactly at the tolerance passes, a rupee past it does not', () => {
@@ -279,7 +279,7 @@ test('a blocking failure outranks an attention warning', () => {
     posted: [{ invoiceNumber: 'BL/2026/1214', vendorId: 'V-1', vendorName: 'Brightline Office Supplies Pvt Ltd', net: 100000, total: 118000, postedOn: '2026-12-15', journal: 'AP-1', lines: [] }],
   });
   assert.equal(duplicated.decision.verdict, 'REJECT');
-  assert.equal(duplicated.decision.primary.finding, 'DUPLICATE_INVOICE');
+  assert.equal(duplicated.decision.primary.id, 'DUPLICATE_INVOICE');
 });
 
 test('rules that cannot run are reported as not applicable, never as a pass', () => {

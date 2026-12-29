@@ -21,7 +21,7 @@ for (const fixture of manifest) {
     continue;
   }
   const result = decideText(pdfText(fixture.file));
-  const actualRule = result.decision.primary.finding || result.decision.primary.id;
+  const actualRule = result.decision.primary.id;
   const verdictOk = result.decision.verdict === fixture.expect.verdict;
   const ruleOk = actualRule === fixture.expect.rule;
   if (!verdictOk || !ruleOk) failures += 1;

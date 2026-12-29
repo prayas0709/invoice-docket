@@ -61,15 +61,15 @@ const VERDICT_MEANING = {
 function routeFor(run) {
   const id = run.primaryRule;
   if (run.verdict === 'APPROVE') return 'nobody: it posts';
-  if (id === 'VENDOR_NOT_APPROVED') return 'procurement, for vendor onboarding';
-  if (id === 'GSTIN_MISMATCH') return 'finance compliance';
-  if (id === 'DUPLICATE_INVOICE' || id === 'ARITHMETIC_MISMATCH') return 'the AP supervisor';
-  if (id === 'PRICE_VARIANCE' || id === 'PO_QUANTITY_EXCEEDED' || id === 'PO_OVER_BILLED') {
+  if (id === 'VENDOR_APPROVED') return 'procurement, for vendor onboarding';
+  if (id === 'GSTIN_MATCH') return 'finance compliance';
+  if (id === 'DUPLICATE_INVOICE' || id === 'ARITHMETIC') return 'the AP supervisor';
+  if (id === 'PRICE_TOLERANCE' || id === 'PO_QUANTITY' || id === 'PO_BALANCE') {
     return run.po ? `the requester (${run.po.requestedBy})` : 'the requester';
   }
-  if (id === 'NO_PO_FOUND') return 'the requester, to attach or raise a PO';
-  if (id === 'NOT_AN_INVOICE') return 'the AP clerk, to request the tax invoice';
-  if (id === 'LOW_OCR_CONFIDENCE') return 'the AP clerk, to re-scan or key it';
+  if (id === 'PO_MATCH') return 'the requester, to attach or raise a PO';
+  if (id === 'DOCUMENT_TYPE') return 'the AP clerk, to request the tax invoice';
+  if (id === 'EXTRACTION_CONFIDENCE') return 'the AP clerk, to re-scan or key it';
   return 'the AP reviewer';
 }
 
@@ -87,22 +87,22 @@ function vendorDraft(run) {
   }
   const drafts = {
     DUPLICATE_INVOICE: `Hello — we have ${ref} for ${amount} on file already${run.duplicate.record && run.duplicate.record.postedOn ? `, posted ${formatDate(run.duplicate.record.postedOn)}` : ''}. If this is a second copy, nothing further is needed. If it is a different invoice, please resend it with the invoice number we do not have yet.`,
-    VENDOR_NOT_APPROVED: `Hello — we do not have an approved vendor record for ${run.invoice.vendorName || 'your company'} yet, so we cannot process ${ref} for ${amount}. Please contact our procurement team to complete vendor onboarding.`,
-    NOT_AN_INVOICE: `Hello — the document we received is a delivery challan, not a tax invoice, so there is nothing to pay on it. Please send the tax invoice for these goods.`,
-    MISSING_REQUIRED_FIELD: `Hello — we cannot post ${ref} because it is missing ${missingFields(run)}. Could you resend it with that on it? Everything else on it reads correctly.`,
-    PRICE_VARIANCE: `Hello — ${ref} is billed above the agreed rate on ${run.po ? run.po.poNumber : 'our purchase order'}. Could you confirm the rate change, or rebill at the agreed rate?`,
-    PO_QUANTITY_EXCEEDED: `Hello — ${ref} covers more units than ${run.po ? run.po.poNumber : 'the purchase order'} still allows. Could you check the quantity and rebill the authorised balance?`,
-    PO_OVER_BILLED: `Hello — ${ref} takes ${run.po ? run.po.poNumber : 'the purchase order'} past its approved value. We need a PO amendment or a credit note before this can be paid.`,
-    ARITHMETIC_MISMATCH: `Hello — the figures on ${ref} do not add up to the total printed on it. Could you check and reissue it?`,
-    GSTIN_MISMATCH: `Hello — the GSTIN on ${ref} does not match the GSTIN we hold for your company. Could you confirm which is correct and reissue if needed?`,
-    NO_PO_FOUND: `Hello — we cannot find a purchase order behind ${ref} for ${amount}. Could you quote the PO number on it, or we will need our requester to approve it first.`,
+    VENDOR_APPROVED: `Hello — we do not have an approved vendor record for ${run.invoice.vendorName || 'your company'} yet, so we cannot process ${ref} for ${amount}. Please contact our procurement team to complete vendor onboarding.`,
+    DOCUMENT_TYPE: `Hello — the document we received is a delivery challan, not a tax invoice, so there is nothing to pay on it. Please send the tax invoice for these goods.`,
+    REQUIRED_FIELDS: `Hello — we cannot post ${ref} because it is missing ${missingFields(run)}. Could you resend it with that on it? Everything else on it reads correctly.`,
+    PRICE_TOLERANCE: `Hello — ${ref} is billed above the agreed rate on ${run.po ? run.po.poNumber : 'our purchase order'}. Could you confirm the rate change, or rebill at the agreed rate?`,
+    PO_QUANTITY: `Hello — ${ref} covers more units than ${run.po ? run.po.poNumber : 'the purchase order'} still allows. Could you check the quantity and rebill the authorised balance?`,
+    PO_BALANCE: `Hello — ${ref} takes ${run.po ? run.po.poNumber : 'the purchase order'} past its approved value. We need a PO amendment or a credit note before this can be paid.`,
+    ARITHMETIC: `Hello — the figures on ${ref} do not add up to the total printed on it. Could you check and reissue it?`,
+    GSTIN_MATCH: `Hello — the GSTIN on ${ref} does not match the GSTIN we hold for your company. Could you confirm which is correct and reissue if needed?`,
+    PO_MATCH: `Hello — we cannot find a purchase order behind ${ref} for ${amount}. Could you quote the PO number on it, or we will need our requester to approve it first.`,
   };
   return drafts[run.primaryRule] || `Hello — we are holding ${ref} for ${amount} while we check it. We will come back to you shortly.`;
 }
 
 function fixList(run) {
   const blockers = run.rules.filter((rule) => rule.status === 'fail' || rule.status === 'warn');
-  return blockers.map((rule, index) => `(${index + 1}) ${rule.flags[0] || rule.id}: ${rule.message}`).join(' ');
+  return blockers.map((rule, index) => `(${index + 1}) ${rule.id}: ${rule.message}`).join(' ');
 }
 
 /** Build the corpus for one run. Every document is self-contained and citable. */
@@ -135,7 +135,7 @@ export function buildCorpus(run, data) {
     cites: [
       cite('rule', run.primaryRule, run.primaryRule),
       // the PO is part of the reasoning only when it is part of the decision
-      ...(run.po && (run.verdict === 'APPROVE' || ['MATCH_EXACT', 'MATCH_INFERRED', 'PO_PARTIALLY_BILLED', 'TAX_BUNDLED', 'PRICE_VARIANCE', 'PO_QUANTITY_EXCEEDED', 'PO_OVER_BILLED'].includes(run.primaryRule))
+      ...(run.po && (run.verdict === 'APPROVE' || ['PO_MATCH', 'PO_PARTIALLY_BILLED', 'TAX_TREATMENT', 'PRICE_TOLERANCE', 'PO_QUANTITY', 'PO_BALANCE'].includes(run.primaryRule))
         ? [cite('rule', 'PO_MATCH', 'PO_MATCH'), cite('rule', 'PO_BALANCE', 'PO_BALANCE')]
         : []),
       ...(run.supporting || []).slice(0, 2).map((r) => cite('rule', r.id, r.id)),
